@@ -1,0 +1,155 @@
+" Press <space> to fold and unfold
+" use tripple { to create a fold and tripple } to close fold
+
+" Common settings
+set autoindent
+set smartindent
+set shiftwidth=2
+set tabstop=2
+set softtabstop=2
+set expandtab
+set list
+set showcmd
+set wildmode=longest,list,full
+set wildmenu
+filetype off
+filetype plugin indent on
+syntax on
+set incsearch
+set hlsearch
+set nocompatible
+set nobackup
+set ruler
+set splitbelow
+set splitright
+
+" Fold settings
+set foldenable{% if item.vimrc.enable_fold | default(vim_enable_fold) is sameas false %}!{% endif +%}
+set foldlevelstart=0
+set foldnestmax=10
+set foldmethod=marker
+nnoremap <space> za
+
+" Highlight
+hi CursorLine cterm=bold term=bold
+hi LineNr ctermfg=lightblue ctermbg=black cterm=none
+set cursorline
+
+" backgroundcolor
+hi normal ctermbg=NONE
+hi nontext ctermbg=NONE
+
+" Plugins loading
+call plug#begin()
+{%- for plugin in vim_basic_plugins +%}
+Plug '{{ plugin.name }}'{% if plugin.options is defined %}, {{ "{ " }}{{ plugin.options }}{{ " }" }}{% endif %}
+{% endfor %}
+{% if item.plugin_pandoc | default(vim_plugin_pandoc) is sameas true +%}
+Plug 'vim-pandoc/vim-pandoc'
+Plug 'vim-pandoc/vim-pandoc-syntax'
+{%- endif %}
+{% if item.plugin_nerdtree | default(vim_plugin_nerdtree) is sameas true +%}
+Plug 'scrooloose/nerdtree', { 'on': 'NERDTreeToggle' }
+{%- endif %}
+{% if item.plugin_jinja2_syntax | default(vim_plugin_jinja2_syntax) is sameas true +%}
+Plug 'glench/vim-jinja2-syntax'
+{%- endif %}
+{% if item.plugin_instant_markdown | default(vim_plugin_instant_markdown) is sameas true +%}
+Plug 'instant-markdown/vim-instant-markdown', {'for': 'markdown', 'do': 'npm install'}
+{%- endif +%}
+call plug#end()
+
+" Plugin: lightline
+autocmd VimEnter * call lightline#update()
+set noshowmode
+
+" Plugin Settings: Syntastic
+let g:syntastic_check_on_open = 1
+let g:syntastic_check_on_exit = 0
+let g:syntastic_check_on_wq = 0
+let g:syntastic_python_checkers = ['flake8']
+let g:syntastic_yaml_checkers = ['yamllint']
+let g:syntastic_ansible_checkers = ['ansible_lint']
+set statusline+=%#warningmsg#
+set statusline+=%{SyntasticStatuslineFlag()}
+set statusline+=%*
+let g:syntastic_always_populate_loc_list = 1
+let g:syntastic_auto_loc_list = 1
+let g:syntastic_loc_list_height = 3
+
+" Plugin python-syntax
+let g:python_highlight_all = 1
+
+" Plugin: ansible-vim
+let g:ansible_unindent_after_newline = 1
+let g:ansible_extra_keywords_highlight = 1
+let g:ansible_normal_keywords_highlight = 'Constant'
+
+{% if item.plugin_nerdtree | default(vim_plugin_nerdtree) is sameas true %}
+
+" Plugin: NERDTree
+" Show lines in files
+let g:NERDTreeFileLines=1
+" Show hidden
+let g:NERDTreeShowHidden=1
+" Open NERDTree nexto the file
+autocmd StdinReadPre * let s:std_in=1
+autocmd VimEnter * NERDTree | if argc() > 0 || exists("s:std_in") | wincmd p | endif
+" Close NERDTree if its the only window
+autocmd BufEnter * if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
+" fix lightline on Nerdtree
+augroup filetype_nerdtree
+    au!
+    au FileType nerdtree call s:disable_lightline_on_nerdtree()
+    au WinEnter,BufWinEnter,TabEnter * call s:disable_lightline_on_nerdtree()
+augroup END
+fu s:disable_lightline_on_nerdtree() abort
+    let nerdtree_winnr = index(map(range(1, winnr('$')), {_,v -> getbufvar(winbufnr(v), '&ft')}), 'nerdtree') + 1
+    call timer_start(0, {-> nerdtree_winnr && setwinvar(nerdtree_winnr, '&stl', '%#Normal#')})
+endfu
+{% endif %}
+{% if item.plugin_instant_markdown | default(vim_plugin_instant_markdown) is sameas true %}
+
+" Plugin: Instant Markdown
+filetype plugin on
+"Uncomment to override defaults:
+"let g:instant_markdown_slow = 1
+"let g:instant_markdown_autostart = 0
+"let g:instant_markdown_open_to_the_world = 1
+"let g:instant_markdown_allow_unsafe_content = 1
+"let g:instant_markdown_allow_external_content = 0
+"let g:instant_markdown_mathjax = 1
+let g:instant_markdown_mermaid = 1
+"let g:instant_markdown_logfile = '/tmp/instant_markdown.log'
+"let g:instant_markdown_autoscroll = 0
+"let g:instant_markdown_port = 8888
+"let g:instant_markdown_python = 1
+let g:instant_markdown_theme = 'dark'
+{% endif %}
+
+" Functions
+" toggle background
+function ToggleBackground()
+  if &background == "light"
+    set background=dark
+  else
+    set background=light
+  endif
+endfunction
+command! ToggleBackground call ToggleBackground()
+
+" Colorscheme
+" Switch using `:colorscheme <name>`
+silent! colorscheme {{ item.colorscheme | default(vim_default_colorscheme) }}
+set background=dark
+
+" Key Mappings
+nmap <F1>   :set invnumber invrelativenumber<CR>
+nmap <A-F1> :ToggleBackground<CR>
+nmap <F2>   :SyntasticReset<CR>
+nmap <A-F2> :SyntasticCheck<CR>
+nmap <F3>   :NERDTreeClose<CR>
+nmap <F7>   :vertical resize +2<CR>
+nmap <A-F7> :vertical resize -2<CR>
+nmap <F8>   :resize +2<CR>
+nmap <A-F8> :resize -2<CR>

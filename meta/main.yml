@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  author: "dhoessl"
+  description: "install vim and Plugins with VimPlug"
+  company: ""
+
+  license: "GPL-3.0"
+
+  min_ansible_version: "2.2"
+
+  galaxy_tags:
+    - "vim"
+
+dependencies: []
+...

@@ -1,0 +1,39 @@
+---
+- name: "Create .vim folders"
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.home_path }}/.vim/autoload"
+    state: "directory"
+    owner: "{{ item.user }}"
+    group: "{{ item.group | default(item.user) }}"
+    mode: "{{ item.vim_dir_mode | default('0755') }}"
+  loop: "{{ vim_users }}"
+
+- name: "Download plug.vim into .vim/autoload"
+  become: true
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
+    dest: "{{ item.home_path }}/.vim/autoload/plug.vim"
+    owner: "{{ item.user }}"
+    group: "{{ item.group | default(item.user) }}"
+    mode: "{{ item.vimplug_file_mode | default('0640') }}"
+  loop: "{{ vim_users }}"
+
+- name: "Copy .vimrc"
+  become: true
+  ansible.builtin.template:
+    src: "templates/vimrc.j2"
+    dest: "{{ item.home_path }}/.vimrc"
+    owner: "{{ item.user }}"
+    group: "{{ item.group | default(item.user) }}"
+    mode: "{{ item.vimrc_file_mode | default('0640') }}"
+  loop: "{{ vim_users }}"
+
+- name: "Install Plugins"
+  become: true
+  become_user: "{{ item.user }}"
+  ansible.builtin.command: "vim -c PlugInstall -c q -c q"
+  changed_when: true
+  loop: "{{ vim_users }}"
+  when: "item.install | default(false)"
+...
