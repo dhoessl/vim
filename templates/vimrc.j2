@@ -54,6 +54,9 @@ Plug 'scrooloose/nerdtree', { 'on': 'NERDTreeToggle' }
 {% if item.plugin_jinja2_syntax | default(vim_plugin_jinja2_syntax) is sameas true +%}
 Plug 'glench/vim-jinja2-syntax'
 {%- endif %}
+{% if item.plugin_terraform_syntax | default(vim_plugin_terraform_syntax) is sameas true +%}
+Plug 'hashivim/vim-terraform'
+{%- endif %}
 {% if item.plugin_instant_markdown | default(vim_plugin_instant_markdown) is sameas true +%}
 Plug 'instant-markdown/vim-instant-markdown', {'for': 'markdown', 'do': 'npm install'}
 {%- endif +%}
@@ -126,6 +129,11 @@ let g:instant_markdown_mermaid = 1
 "let g:instant_markdown_python = 1
 let g:instant_markdown_theme = 'dark'
 {% endif %}
+{% if item.plugin_terraform_syntax | default(vim_plugin_terraform_syntax) is sameas true +%}
+
+let g:terraform_binary_path = '/snap/bin/tofu'
+let g:terraform_fmt_on_save = 1
+{%- endif %}
 
 " Functions
 " toggle background

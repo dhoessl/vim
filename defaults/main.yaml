@@ -20,4 +20,5 @@ vim_plugin_pandoc: false
 vim_plugin_nerdtree: false
 vim_plugin_jinja2_syntax: false
 vim_plugin_instant_markdown: false
+vim_plugin_terraform_syntax: false
 ...
