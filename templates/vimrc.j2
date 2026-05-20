@@ -97,7 +97,8 @@ let g:NERDTreeFileLines=1
 let g:NERDTreeShowHidden=1
 " Open NERDTree nexto the file
 autocmd StdinReadPre * let s:std_in=1
-autocmd VimEnter * NERDTree | if argc() > 0 || exists("s:std_in") | wincmd p | endif
+" Automatically start NERDTree on file open
+"autocmd VimEnter * NERDTree | if argc() > 0 || exists("s:std_in") | wincmd p | endif
 " Close NERDTree if its the only window
 autocmd BufEnter * if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
 " fix lightline on Nerdtree
@@ -156,7 +157,7 @@ nmap <F1>   :set invnumber invrelativenumber<CR>
 nmap <A-F1> :ToggleBackground<CR>
 nmap <F2>   :SyntasticReset<CR>
 nmap <A-F2> :SyntasticCheck<CR>
-nmap <F3>   :NERDTreeClose<CR>
+nmap <F3>   :NERDTreeToggle<CR>
 nmap <F7>   :vertical resize +2<CR>
 nmap <A-F7> :vertical resize -2<CR>
 nmap <F8>   :resize +2<CR>
