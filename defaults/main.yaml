@@ -2,7 +2,8 @@
 vim_users: []
 vim_basic_plugins:
   - name: "tpope/vim-sensible"
-  - name: "scrooloose/syntastic"
+    # - name: "scrooloose/syntastic"
+  - name: "dense-analysis/ale"
   - name: "bluz71/vim-moonfly-colors"
     options: "'as': 'moonfly'"
   - name: "NLKNguyen/papercolor-theme"
