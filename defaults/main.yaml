@@ -13,6 +13,7 @@ vim_basic_plugins:
   - name: "vim-python/python-syntax"
   - name: "pearofducks/ansible-vim"
     options: "'do': './UltiSnips/generate.sh'"
+  - name: "tpope/vim-fugitive"
 
 vim_default_colorscheme: "gruvbox"
 vim_enable_fold: false
